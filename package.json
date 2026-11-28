@@ -2,7 +2,11 @@
   "name": "vendor-onboarding",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
   "dependencies": {
     "@libsql/client": "^0.14.0",
     "next": "^15.1.0",

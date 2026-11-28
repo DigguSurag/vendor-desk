@@ -5,8 +5,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  let sub: Submission;
-  try { sub = { documents: [], ...(await req.json()) }; } catch { return new Response("Invalid JSON", { status: 400 }); }
+    let sub: Submission, parentId: string | undefined;
+  try {
+    const body = await req.json();
+    parentId = body.parentId;
+    sub = { documents: [], ...(body.submission ?? {}) };
+  } catch { return new Response("Invalid JSON", { status: 400 }); }
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(c) {
@@ -22,7 +26,7 @@ export async function POST(req: Request) {
         }
         const { decision, summary } = decide(stages);
         const email = draftEmail(sub, decision, stages);
-        const id = await saveRun(sub, decision, summary, stages, email);
+        const id = await saveRun(sub, decision, summary, stages, email, parentId);
         send({ type: "done", id, decision, summary, email });
       } catch (e) { send({ type: "error", message: String(e) }); }
       c.close();

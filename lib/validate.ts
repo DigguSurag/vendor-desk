@@ -1,12 +1,12 @@
 import { findDuplicates } from "./db";
 import type { Check, Decision, Email, StageResult, Submission } from "./types";
 
-const REQUIRED_DOCS: Record<string, string> = {
+export const REQUIRED_DOCS: Record<string, string> = {
   incorporation_certificate: "certificate of incorporation",
   tax_certificate: "tax registration certificate",
   bank_letter: "bank letter or cancelled cheque",
 };
-const TAX: Record<string, { name: string; re: RegExp; example: string }> = {
+export const TAX: Record<string, { name: string; re: RegExp; example: string }> = {
   IN: { name: "GSTIN", re: /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, example: "27AAPFU0939F1ZV" },
   US: { name: "EIN", re: /^\d{2}-\d{7}$/, example: "12-3456789" },
   GB: { name: "VAT number", re: /^GB\d{9}$/, example: "GB123456789" },
@@ -124,7 +124,7 @@ export function decide(stages: StageResult[]): { decision: Decision; summary: st
 export function draftEmail(s: Submission, d: Decision, stages: StageResult[]): Email {
   const name = s.legalName || "there";
   if (d === "approved") return { subject: `Welcome aboard, ${name}`, body: `Hi ${name},\n\nYour onboarding is complete and you are approved as a vendor. You can now receive purchase orders.\n\nProcurement Team` };
-  if (d === "rejected") return { subject: "Update on your vendor application", body: `Hi ${name},\n\nThank you for applying. We are unable to proceed with your application at this time.\n\nProcurement Team\n\n[Internal: escalated to compliance. Do not share reasons with the vendor.]` };
+  if (d === "rejected") return { subject: "Update on your vendor application", body: `Hi ${name},\n\nThank you for applying. We are unable to proceed with your application at this time.\n\nProcurement Team`, internal: "Escalated to compliance. Do not share the reason with the vendor." };
   const asks = stages.flatMap((st) => st.checks).filter((c) => c.ask && c.status !== "pass").map((c, i) => `${i + 1}. ${c.ask}`);
   return { subject: `Action needed: vendor onboarding for ${name}`, body: `Hi ${name},\n\nThanks for your submission. Before we can approve it, we need the following:\n\n${asks.join("\n")}\n\nReply with the updates and we will re-review right away.\n\nProcurement Team` };
 }

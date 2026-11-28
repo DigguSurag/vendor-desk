@@ -38,6 +38,11 @@ export function Stepper({ names, done, active }: { names: string[]; done: StageR
   );
 }
 
-export const EmailCard = ({ e }: { e: { subject: string; body: string } }) => (
-  <div className="email"><h3>Message drafted for the vendor</h3><p style={{ margin: "0 0 8px" }}><strong>{e.subject}</strong></p><pre>{e.body}</pre></div>
+export const EmailCard = ({ e }: { e: { subject: string; body: string; internal?: string } }) => (
+  <div className="email">
+    <h3>Message drafted for the vendor</h3>
+    <p style={{ margin: "0 0 8px" }}><strong>{e.subject}</strong></p>
+    <pre>{e.body}</pre>
+    {e.internal && <p className="muted" style={{ margin: "12px 0 0", fontSize: 13 }}>Internal note (never sent): {e.internal}</p>}
+  </div>
 );
