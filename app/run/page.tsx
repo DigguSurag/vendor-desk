@@ -14,7 +14,7 @@ export default async function RunPage({ searchParams }: { searchParams: Promise<
           {prev ? `Fix the details for ${prev.vendor} and run the checks again.` : "Upload documents, fill the form, or load a sample. Then watch each stage run."}
         </p>
       </div></div>
-      <RunClient initial={prev?.submission ?? getSamples()[0].data} fromId={prev?.id} />
+      <RunClient key={prev?.id ?? "new"} initial={prev?.submission ?? getSamples()[0].data} fromId={prev?.id} />
     </>
   );
 }

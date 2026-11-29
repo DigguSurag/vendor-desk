@@ -5,6 +5,7 @@ import { Badge, EmailCard, Stage, Stepper } from "@/components/ui";
 import { getSamples } from "@/lib/samples";
 import { STAGE_NAMES } from "@/lib/types";
 import type { Decision, Email, StageResult, Submission } from "@/lib/types";
+import ReviewActions from "@/components/ReviewActions";
 
 const DOCS: [string, string][] = [["incorporation_certificate", "Certificate of incorporation"], ["tax_certificate", "Tax registration certificate"], ["bank_letter", "Bank letter or cancelled cheque"]];
 const DOT: Record<string, string> = { approved: "#10b981", pending: "#f59e0b", rejected: "#f43f5e" };
@@ -153,6 +154,9 @@ export default function RunClient({ initial, fromId }: { initial: Submission; fr
                             <p style={{ margin: 0 }}>{final.summary}</p>
                             <p style={{ margin: "10px 0 0" }}><Link href={`/runs/${final.id}`}>Open the saved record →</Link></p>
                         </div>
+                        {final.decision === "pending" && (
+                            <ReviewActions id={final.id} onDecided={(d) => setFinal((f) => f && { ...f, decision: d.status, summary: d.summary, email: d.email })} />
+                        )}
                         <EmailCard e={final.email} />
                     </>
                 )}
