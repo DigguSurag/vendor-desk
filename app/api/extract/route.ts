@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     error: s.status === "rejected" ? String(s.reason?.message ?? s.reason) : undefined,
     data: s.status === "fulfilled" ? s.value : ({} as Ext),
   }));
-  const good = results.filter((r) => r.ok).map((r) => ({ ...r.data, _kind: kind(r.data) }));
+  const good: Ext[] = results.filter((r) => r.ok).map((r) => ({ ...r.data, _kind: kind(r.data) }));
   if (!good.length) return Response.json({ error: results[0]?.error || "Could not read the files." }, { status: 502 });
 
   const of = (k: string) => good.find((r) => r._kind === k);
