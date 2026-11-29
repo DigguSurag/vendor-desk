@@ -74,14 +74,15 @@ export async function resetRuns() { await init(); await db.execute(`DELETE FROM 
 
 export async function findDuplicates(taxId: string, account: string) {
   await init();
-  const hits: { vendor: string; by: "tax" | "bank" }[] = [];
+  type Hit = { vendor: string; taxId: string; account: string; by: "tax" | "bank" };
+  const hits: Hit[] = [];
   const rows = (await db.execute({
     sql: `SELECT vendor,tax_id,bank_account FROM runs WHERE status='approved' AND (tax_id=? OR bank_account=?)`,
     args: [taxId || "-", account || "-"],
   })).rows.map((r) => ({ vendor: String(r.vendor), taxId: String(r.tax_id), account: String(r.bank_account) }));
   for (const v of [...MASTER, ...rows]) {
-    if (taxId && v.taxId === taxId) hits.push({ vendor: v.vendor, by: "tax" });
-    if (account && v.account === account) hits.push({ vendor: v.vendor, by: "bank" });
+    if (taxId && v.taxId === taxId) hits.push({ ...v, by: "tax" });
+    if (account && v.account === account) hits.push({ ...v, by: "bank" });
   }
   return hits;
 }

@@ -103,10 +103,28 @@ export const PIPELINE: Stage[] = [
     const hit = SANCTIONED.find((n) => similarity(n, s.legalName) > 0.85 || similarity(n, s.bankAccountHolder) > 0.85);
     out.push(hit ? ck("sanctions", "Sanctions list", "block", `Name matches a sanctions-list entry ("${hit}"). Escalate to compliance.`)
       : ck("sanctions", "Sanctions list", "pass", "No match on the sanctions watchlist."));
-    const dups = await findDuplicates(s.taxId, s.bankAccountNumber);
-    const tax = dups.find((d) => d.by === "tax"), bank = dups.find((d) => d.by === "bank");
-    out.push(tax ? ck("dup-tax", "Duplicate tax ID", "block", `Tax ID already registered to existing vendor "${tax.vendor}".`) : ck("dup-tax", "Duplicate tax ID", "pass", "Tax ID is not registered to any existing vendor."));
-    out.push(bank ? ck("dup-bank", "Duplicate bank account", "block", `Bank account already belongs to "${bank.vendor}". Classic payment-diversion pattern.`) : ck("dup-bank", "Duplicate bank account", "pass", "Bank account is not used by any existing vendor."));
+        const dups = await findDuplicates(s.taxId, s.bankAccountNumber);
+    const sameVendor = (v: string) => similarity(v, s.legalName) >= 0.92;
+    const taxOther = dups.find((d) => d.by === "tax" && !sameVendor(d.vendor));
+    const taxSelf = dups.find((d) => d.by === "tax" && sameVendor(d.vendor));
+    const bankOther = dups.find((d) => d.by === "bank" && !sameVendor(d.vendor));
+    const bankSelf = dups.find((d) => d.by === "bank" && sameVendor(d.vendor));
+
+    if (taxOther)
+      out.push(ck("dup-tax", "Duplicate tax ID", "block", `Tax ID already registered to a different vendor, "${taxOther.vendor}".`));
+    else if (taxSelf && taxSelf.account !== s.bankAccountNumber)
+      out.push(ck("dup-tax", "Duplicate tax ID", "warn",
+        `Tax ID is already on file for "${taxSelf.vendor}" (same vendor), but the bank account differs from the one on file. Bank-change requests are a common fraud pattern.`,
+        "Your bank details differ from what we have on file. Please send a signed bank letter confirming the change."));
+    else if (taxSelf)
+      out.push(ck("dup-tax", "Duplicate tax ID", "pass", `Tax ID is already on file for "${taxSelf.vendor}" (same vendor). Treated as a re-check, not a duplicate.`));
+    else out.push(ck("dup-tax", "Duplicate tax ID", "pass", "Tax ID is not registered to any existing vendor."));
+
+    if (bankOther)
+      out.push(ck("dup-bank", "Duplicate bank account", "block", `Bank account already belongs to a different vendor, "${bankOther.vendor}". Classic payment-diversion pattern.`));
+    else if (bankSelf)
+      out.push(ck("dup-bank", "Duplicate bank account", "pass", `Bank account is already on file for "${bankSelf.vendor}" (same vendor).`));
+    else out.push(ck("dup-bank", "Duplicate bank account", "pass", "Bank account is not used by any existing vendor."));
     const dom = (s.contactEmail || "").split("@")[1]?.toLowerCase();
     if (dom && FREE_MAIL.includes(dom)) out.push(ck("mail", "Business email domain", "warn", `${dom} is a free email provider.`, "Please use an email address on your company domain."));
     return out;
